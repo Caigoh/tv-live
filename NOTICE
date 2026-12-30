@@ -1,0 +1,23 @@
+tv-live
+Copyright (C) 2026 Caigoh and contributors
+
+Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+See the LICENSE file.
+
+Third-party components and upstream references:
+====================================================================
+
+1. mytv-android (https://github.com/mytv-android/mytv-android)
+   - 本仓库复用其 rust-core 源码（core-rust/ 目录：mytv-core、mytv-jni）
+     并参考其 UI 主题色值（ui/theme/Color.kt Dark 主题）、功能组织与
+     README 中公开的遥控器/触屏交互映射。
+   - 原项目采用 AGPL-3.0 许可分发。
+   - 上游历史版权声明（见上游 LICENSE_ORIGIN / LICENSE_PART1）：
+     MIT License, Copyright (c) 2020-PRESENT yaoxieyoulei
+     MIT License, Copyright (c) 2022 aaa1115910
+
+2. GeckoView 69 (org.mozilla.geckoview:geckoview:69.0.20190903125908)
+   - Copyright (c) Mozilla Contributors
+   - Licensed under the Mozilla Public License Version 2.0 (MPL-2.0).
+     https://www.mozilla.org/MPL/2.0/
+   - GeckoView 二进制通过 Mozilla 官方 Maven 仓库在构建时下载，本仓库不分发其二进制修改版。

@@ -1,0 +1,18 @@
+[package]
+name = "mytv-router-agent"
+version = "0.2.0"
+edition = "2021"
+description = "Stateless local HLS helper for tv-live (channel/EPG cache, proxy, native config)"
+license = "AGPL-3.0-only"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tiny_http = "0.12"
+ureq = { version = "2", default-features = false, features = ["tls"] }
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+
+[profile.release]
+opt-level = 2
+lto = true
+strip = true

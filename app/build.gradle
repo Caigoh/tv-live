@@ -1,0 +1,75 @@
+plugins {
+    id 'com.android.application'
+}
+
+// 首次构建自动拉取官方 snakeyaml 1.24 并用补丁源码生成 Android 4.2 兼容 jar（二进制不入库）
+def snakeyamlPatchedJar = file('libs/snakeyaml-1.24-android.jar')
+configurations { snakeyamlOriginal }
+dependencies { snakeyamlOriginal 'org.yaml:snakeyaml:1.24' }
+def prepareSnakeyaml = tasks.register('prepareSnakeyamlAndroidJar', Exec) {
+    onlyIf { !snakeyamlPatchedJar.exists() }
+    commandLine 'bash', rootProject.file('scripts/build-snakeyaml-android.sh').absolutePath,
+            configurations.snakeyamlOriginal.singleFile.absolutePath
+    outputs.file(snakeyamlPatchedJar)
+}
+
+android {
+    namespace 'com.github.caigoh.mytvhybrid'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.github.caigoh.mytvhybrid'
+        minSdk 17
+        targetSdk 27
+        versionCode 5
+        versionName '0.1.4'
+
+        // 独立内核 GeckoView 只打包 32 位 ARM，控制 APK 体积与老电视存储占用
+        // 模拟器测试可用 -Pabi=armeabi-v7a,x86 追加 x86（正式包不带）
+        ndk {
+            abiFilters.addAll((project.findProperty('abi') ?: 'armeabi-v7a').toString().split(',').collect { it.trim() })
+        }
+    }
+
+    // Rust EPG 核心（core-rust）交叉编译产物，由 scripts/build-android-rust.sh 生成
+    sourceSets {
+        main {
+            jniLibs.srcDirs += ['../android-jnilibs']
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // 发布包请自备 keystore（不入库）；安装到 API 17 请配合 scripts/package_api17.py 处理纯 v1 签名
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    packagingOptions {
+        // 允许压缩 .so 以减小 APK 安装包体积（老电视用 U 盘拷贝安装更轻便）
+        jniLibs.useLegacyPackaging = true
+        resources {
+            excludes += ['META-INF/*.version', 'META-INF/*.kotlin_module', 'META-INF/DEPENDENCIES']
+        }
+    }
+}
+
+dependencies {
+    // 独立浏览器内核：Mozilla 官方 GeckoView 69（官方 minSdk=16，MPL-2.0）
+    implementation('org.mozilla.geckoview:geckoview:69.0.20190903125908') {
+        // 避免旧 support 注解包与 AndroidX 冲突，Jetifier 负责字节码转换
+        exclude group: 'com.android.support', module: 'support-annotations'
+        // 官方 snakeyaml 1.24 引用 java.beans.*，Android 4.2 Dalvik 校验直接 VerifyError，
+        // 改用 app/libs 下的 Android 兼容补丁版（见 scripts/build-snakeyaml-android.sh）
+        exclude group: 'org.yaml', module: 'snakeyaml'
+    }
+    implementation files('libs/snakeyaml-1.24-android.jar')
+}
+
+tasks.named('preBuild').configure { dependsOn(prepareSnakeyaml) }

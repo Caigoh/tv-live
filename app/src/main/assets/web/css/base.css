@@ -1,0 +1,120 @@
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  /* 深色底 + 环境光斑：玻璃卡片透出的颜色来源（不依赖 backdrop-filter） */
+  background:
+    radial-gradient(1100px 720px at 10% -12%, rgba(72, 168, 214, 0.26), transparent 62%),
+    radial-gradient(860px 620px at 98% 4%, rgba(0, 128, 158, 0.22), transparent 64%),
+    radial-gradient(1100px 780px at 82% 112%, rgba(38, 118, 156, 0.20), transparent 66%),
+    radial-gradient(720px 520px at 14% 106%, rgba(74, 92, 132, 0.16), transparent 62%),
+    var(--background);
+  background-attachment: fixed;
+  color: var(--on-background);
+  font-family: "Noto Sans SC", "PingFang SC", "Droid Sans", "Helvetica Neue", Arial, sans-serif;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button, input {
+  font-family: inherit;
+  outline: none;
+}
+
+.app-root {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.page {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.muted {
+  color: var(--on-surface-variant);
+}
+
+.dim {
+  color: var(--outline);
+}
+
+/* 遥控器焦点态：所有可聚焦项统一由 data-focus 标记 */
+[data-focus] {
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+  border: 3px solid transparent;
+}
+
+[data-focus].is-focused,
+[data-focus]:focus {
+  border-color: var(--primary);
+  background-color: var(--glass-bg-hover);
+  transform: scale(1.025);
+  box-shadow: 0 0 0 1px rgba(156, 205, 232, 0.25), 0 14px 36px rgba(0, 0, 0, 0.46), 0 0 28px rgba(156, 205, 232, 0.16);
+  z-index: 2;
+}
+
+[data-focus].is-selected {
+  background-color: var(--primary) !important;
+  color: var(--on-primary) !important;
+  border-color: var(--primary);
+}
+
+[data-focus].is-selected .muted,
+[data-focus].is-selected .dim,
+[data-focus].is-selected .epg-sub {
+  color: var(--primary-container) !important;
+}
+
+[data-focus].is-selected .pill {
+  background: rgba(0, 53, 71, 0.16);
+  color: var(--on-primary);
+}
+
+.scroll-list {
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.scroll-list::-webkit-scrollbar {
+  display: none;
+  width: 0;
+}
+
+/* 磨砂玻璃增强：Chromium/新版内核启用 backdrop-filter；GeckoView 69 不支持时
+   自动退化为半透明底色 + 环境光斑，仍保留通透层次 */
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .hero-card,
+  .channel-card,
+  .home-panel,
+  .group-row,
+  .group-col,
+  .ch-list-col,
+  .detail-col,
+  .epg-grid-wrap,
+  .setting-row,
+  .live-info,
+  .toast,
+  .status-chip,
+  .clock-chip,
+  .top-btn,
+  .ch-search-input {
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+}

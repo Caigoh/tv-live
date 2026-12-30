@@ -1,0 +1,14 @@
+# 跨平台行尾规范
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+gradlew text eol=lf
+*.sh text eol=lf
+*.png binary
+*.jpg binary
+*.aar binary
+*.so binary
+*.jar binary
+
+# 打包进 APK 的 Rust 代理二进制
+native-switch/src/main/assets/mytv-agent binary

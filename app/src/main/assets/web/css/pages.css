@@ -1,0 +1,120 @@
+/* 收藏 / 搜索 / 关于 三个二级页面的样式（沿用首页玻璃卡片语言） */
+
+.sub-page { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+.sub-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 6vw 14px 6vw;
+  flex-wrap: wrap;
+}
+.sub-title { font-size: 26px; font-weight: 800; }
+.sub-count { font-size: 14px; color: var(--on-surface-variant); margin-right: auto; }
+.sub-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 6vw 26px 6vw;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fav-card, .search-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: var(--glass-bg);
+  border: 3px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+  min-width: 0;
+}
+.fav-card .dash-thumb, .search-row .dash-thumb { width: 86px; height: 48px; border-radius: 9px; font-size: 19px; }
+.fav-info, .search-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.fav-name, .search-name { font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fav-sub, .search-sub { font-size: 13px; color: var(--on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fav-op {
+  flex: none;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid transparent;
+  color: var(--on-background);
+  white-space: nowrap;
+}
+.sub-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 70px 20px;
+  color: var(--on-surface-variant);
+  text-align: center;
+}
+.sub-empty .ic { width: 46px; height: 46px; opacity: 0.7; }
+.sub-empty b { font-size: 19px; color: var(--on-background); font-weight: 700; }
+.sub-empty span { font-size: 14px; line-height: 1.6; }
+
+.search-box {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 2px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+.search-box .ic { width: 20px; height: 20px; color: var(--on-surface-variant); flex: none; }
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--on-background);
+  font-size: 16px;
+}
+
+.info-card {
+  padding: 8px 22px;
+  border-radius: 20px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+}
+.info-row {
+  display: flex;
+  gap: 16px;
+  padding: 15px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.info-row:last-child { border-bottom: 0; }
+.info-k { flex: 0 0 108px; color: var(--on-surface-variant); }
+.info-v { flex: 1; min-width: 0; word-break: break-all; }
+.info-v a { color: var(--primary); text-decoration: none; }
+
+@media (max-width: 700px), (orientation: portrait) and (max-width: 900px), (max-height: 560px) and (orientation: landscape) {
+  .sub-top { padding: 14px 14px 10px 14px; gap: 10px; }
+  .sub-title { font-size: 20px; }
+  .sub-count { display: none; }
+  .sub-body { padding: 2px 14px 20px 14px; gap: 8px; }
+  .fav-card, .search-row { gap: 12px; padding: 10px 12px; border-radius: 16px; }
+  .fav-card .dash-thumb, .search-row .dash-thumb { width: 68px; height: 38px; font-size: 16px; }
+  .fav-name, .search-name { font-size: 16px; }
+  .fav-op { padding: 7px 12px; font-size: 13px; }
+  .search-box { height: 42px; padding: 0 14px; }
+  .info-card { padding: 4px 16px; }
+  .info-row { font-size: 14px; }
+  .info-k { flex-basis: 84px; }
+}

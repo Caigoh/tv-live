@@ -1,0 +1,29 @@
+services:
+  mytv-router-agent:
+    build:
+      # 构建上下文为仓库根目录：在仓库根目录执行
+      # docker compose -f deploy/router-docker/docker-compose.yml build
+      context: ../../..
+      dockerfile: deploy/router-docker/Dockerfile
+    image: mytv-router-agent:0.1.0
+    container_name: mytv-router-agent
+    restart: unless-stopped
+    ports:
+      - "21088:21088"
+    environment:
+      # 局域网默认源示例（请按你的软路由实际 IP/端口修改）
+      MH_UPSTREAM_M3U: "http://192.168.2.1:21029/m3u"
+      MH_UPSTREAM_EPG: "http://192.168.2.1:21029/epg/epg.gz"
+      MH_CACHE_TTL_SECS: "120"
+      MH_SCRIPT_TIMEOUT_SECS: "10"
+    # 脚本目录如需挂载，只读挂载(ro)，脚本文件本身不应由容器内修改
+    volumes:
+      - ./scripts:/app/scripts:ro
+    tmpfs:
+      - /tmp:size=32m
+    # eMMC 保护：限制 Docker json-file 日志滚动，或按需在 daemon 改为本地环形缓冲
+    logging:
+      driver: json-file
+      options:
+        max-size: "512k"
+        max-file: "1"

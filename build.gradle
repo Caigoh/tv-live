@@ -1,0 +1,4 @@
+// 根构建配置：集中声明插件版本，子模块只写 apply false 对应的插件名
+plugins {
+    id 'com.android.application' version '8.6.0' apply false
+}

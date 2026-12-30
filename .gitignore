@@ -1,0 +1,42 @@
+# Gradle / Android 构建产物
+.gradle/
+build/
+**/build/
+local.properties
+*.iml
+.idea/
+.cxx/
+
+# 独立浏览器内核二进制（构建时由 Gradle 从 Mozilla 官方 Maven 自动拉取）
+*.aar
+app/libs/*.aar
+app/src/main/jniLibs/
+
+# 签名密钥（绝不提交到公开仓库）
+*.keystore
+*.jks
+keystore.properties
+signing.properties
+
+# Rust 构建产物
+target/
+core-rust/target/
+router-agent/target/
+
+# 系统与临时文件
+.DS_Store
+*.log
+tmp/
+docs/screenshots/*.png
+android-jnilibs/
+
+# 二进制 wrapper 与锁文件由本地生成
+gradle/wrapper/gradle-wrapper.jar
+**/Cargo.lock
+
+# 构建时由 base64 文本还原的二进制资源 / 由 Rust 源码构建的代理二进制
+app/libs/snakeyaml-1.24-android.jar
+native-switch/src/main/assets/NTVplugin.patched.jar
+native-switch/src/main/assets/mytv-agent
+native-switch/src/main/res/drawable-*/ic_launcher.png
+openepg-plugin/libs/openepg-stubs.jar

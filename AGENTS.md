@@ -6,7 +6,7 @@
 
 `tv-live` 是面向老款酷开 / 创维 Android 4.2 电视（Android 4.2.2 / API 17 / armv7，代表机型 E660C）的本地 IPTV 直播助手。不刷机、不改系统，通过单个 APK 接管酷开原生 IPLive 槽位，把 IPTV-API 的频道 / EPG 注入原生列表，并在电视本机运行 Rust HLS 缓冲代理。
 
-- 主交付 APK：`native-switch`，应用名「原生直播开关」，包名 `com.tianci.tv.openepg.caigoh`，versionName `2.0.1` / versionCode `3`。
+- 主交付 APK：`native-switch`，应用名「原生直播开关」，包名 `com.tianci.tv.openepg.caigoh`，versionName `2.0.2` / versionCode `4`。
 - 最新 Release：<https://github.com/Caigoh/tv-live/releases/latest>，附件 `native-switch-debug.apk`。
 - 日常使用说明：`docs/USAGE.md`。
 - 架构：`docs/ARCHITECTURE.md`；路线图：`docs/ROADMAP.md`；UI 规范：`docs/UI-SPEC.md`。
@@ -65,17 +65,17 @@ curl http://127.0.0.1:12188/api/native/status
 - 代理只监听电视本机 `127.0.0.1:21088`。
 - 常用接口：`GET /health`、`GET /api/channels`、`GET /api/native/status`、`GET/POST /api/native/config`、`GET/POST /api/native/prewarm?channel_id=...`、`GET /api/proxy/status`、`GET /api/native/lines`、`GET /api/native/channel_lines`、`POST /api/native/channel_line`。
 - 默认上游：`MH_UPSTREAM_M3U=http://192.168.2.1:21029/m3u`、`MH_UPSTREAM_EPG=http://192.168.2.1:21029/epg/epg.gz`（在 `native-switch` 启动代理处设置，默认值也在 `router-agent/src/config.rs`）。
-- 主要配置项：`SYNC_ENABLED`、`ANTI_NOSIGNAL`（`off/warm/steady`）、`UHD_POLICY`（`auto/block/allow`）、`BOOT_GUARD`（`auto/warm/off`）、`BOOT_CHANNEL`（`native/last`）、`BUFFER_ENABLED`、`BUFFER_DELAY`、`AUTO_LINE`、`QUALITY`、`LINE`。
+- 主要配置项：`SYNC_ENABLED`、`ANTI_NOSIGNAL`（`off/warm/steady`）、`UHD_POLICY`（`auto/block/allow`）、`BOOT_GUARD`（`auto/warm/off`）、`BUFFER_ENABLED`、`BUFFER_DELAY`、`AUTO_LINE`、`QUALITY`、`LINE`。
 
 ## 必须遵守的设计约束
 
 1. **单 APK 交付**：电视端由 `native-switch` 一个 APK 管好原生接管、插件与开机守护，不拆成多个电视 APK 或多个外部脚本。
-2. **开机守护只在 IP直播 源内工作**：只用 CH+/CH- 或按键广播重试起播，禁止切换到模拟电视、AV 等其他信号源。
+2. **开机守护只在 IP直播 源内工作**：每次开机只处理一次；`auto` 最多做一次 `CH+ → CH-` 唤醒，禁止循环重试、禁止用 CH+/CH- 逐个走到“上次频道”，也禁止切换到模拟电视、AV 等其他信号源。
 3. **可逆**：开启前保留原厂备份；「一键还原原厂」恢复原厂配置、频道库、插件、白名单与开机源并保留备份；随时可再点「开启原生 IP直播」切回。
 4. **Android 4.2 兼容**：设备 shell 没有 `printf`，执行 shell 用 `echo` 等基础命令；不要依赖 Android 4.2 不支持的 API。
 5. **代理不落盘视频切片**：HLS 会话只放内存（`MAX_SESSIONS = 2`），避免磨损电视 eMMC。
 6. **切片去重按稳定身份**：忽略 `wsTime / wsSecret / token / expires` 等签名参数；修复进度类问题时不要改回按完整 URL 去重。
-7. **换线路不切台**：`/api/native/channel_line` 只保存单频道线路，不再调用 `spawn_reload` 发 `CH+ / CH-`；插件用 `ChannelListNativeApi.reloadCurrentChannel` 直接重切当前频道。
+7. **换线路不切台**：`/api/native/channel_line` 只保存单频道线路，不再调用 `spawn_reload` 发 `CH+ / CH-`；插件用 `ChannelListNativeApi.reloadCurrentChannel` 直接重切当前频道。同步（开机 / 定时 / 手动 / 配置触发）完成后同样不再发 `CH+ / CH-` 重载，`/api/native/reload` 为兼容保留但返回 `reload:false`。
 8. **4K/8K 不做软解**：老电视硬件风险大，保持 `auto` 降级 / `block` 拦截 / `allow` 直出保护；`allow` 可能触发死机重启，需在 UI 明确提示。
 9. **不往电视塞额外本地补丁**：倒带/快进等问题优先在本机代理内修；不要为了开机播放把电视改到其他信号源。
 10. **包名与 applicationId 不改**：`com.tianci.tv.openepg.caigoh` 关系到原生插件注入与覆盖升级；仓库名变化时只改展示文案和仓库链接。

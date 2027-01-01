@@ -95,7 +95,7 @@ public final class SwitchManager {
                             "rm -f " + EPG + "-journal\n" +
                             "cp " + q(new File(app.getFilesDir(), "NTVplugin.patched.jar").getAbsolutePath()) + " " + PLUGIN + ".new && chown system.system " + PLUGIN + ".new && chmod 644 " + PLUGIN + ".new && mv " + PLUGIN + ".new " + PLUGIN + " || exit 25\n" +
                             "rm -f " + PLUGIN_CACHE + " 2>/dev/null || true\n" +
-                            "rm -f $D/state/pushed.sha $D/state/sync.request\n" +
+                            "rm -f $D/state/pushed.sha $D/state/sync.request /data/local/tmp/mytv_boot_watch_done\n" +
                             "echo 1 > $D/enabled && chmod 644 $D/enabled\n" +
                             "if [ -f $D/boot_iplive ]; then\n" +
                             setBootsourceSql(IPLIVE_B64) +
@@ -131,7 +131,7 @@ public final class SwitchManager {
                             "cp $D/NTVplugin.orig.jar " + PLUGIN + ".new || exit 25\n" +
                             "chown system.system " + PLUGIN + ".new && chmod 644 " + PLUGIN + ".new && mv " + PLUGIN + ".new " + PLUGIN + " || exit 26\n" +
                             "if [ -f $D/backdoorConfig.orig.xml ]; then cp $D/backdoorConfig.orig.xml " + BACKDOOR + ".new && chown system.system " + BACKDOOR + ".new && chmod 644 " + BACKDOOR + ".new && mv " + BACKDOOR + ".new " + BACKDOOR + "; fi\n" +
-                            "rm -f " + OPENEPG_CONF + " $D/state/pushed.sha $D/state/sync.request $D/state/channel_lines.txt $D/state/channels_cache.json /data/local/tmp/mytv_boot_sync_done\n" +
+                            "rm -f " + OPENEPG_CONF + " $D/state/pushed.sha $D/state/sync.request $D/state/channel_lines.txt $D/state/channels_cache.json /data/local/tmp/mytv_boot_sync_done /data/local/tmp/mytv_boot_watch_done\n" +
                             restoreBootsourceCmd() +
                             "rm -f " + PLUGIN_CACHE + " 2>/dev/null || true\n" +
                             "sync\n";
@@ -171,12 +171,12 @@ public final class SwitchManager {
                         String script = "D=" + DIR + "\n" +
                                 "mkdir -p $D && chmod 755 $D\n" +
                                 setBootsourceSql(IPLIVE_B64) +
-                                "echo 1 > " + BOOT_FLAG + "\nchmod 644 " + BOOT_FLAG + "\nsync\n";
+                                "echo 1 > " + BOOT_FLAG + "\nchmod 644 " + BOOT_FLAG + "\nrm -f /data/local/tmp/mytv_boot_watch_done\nsync\n";
                         runOrThrow(script);
                     } else {
                         String script = "D=" + DIR + "\n" +
                                 restoreBootsourceCmd() +
-                                "rm -f " + BOOT_FLAG + "\nsync\n";
+                                "rm -f " + BOOT_FLAG + " /data/local/tmp/mytv_boot_watch_done\nsync\n";
                         runOrThrow(script);
                     }
                     cb.onDone(readStatus(), null);

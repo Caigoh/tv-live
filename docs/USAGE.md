@@ -3,7 +3,7 @@
 ## 1. 适用设备与下载
 
 - 适用：酷开 / 创维老款 Android 4.2 电视（Android 4.2.2 / API 17 / armv7，例如 E660C）。
-- 下载：[最新 Release](https://github.com/Caigoh/tv-live/releases/latest) → `native-switch-debug.apk`（当前 v2.0.1）。
+- 下载：[最新 Release](https://github.com/Caigoh/tv-live/releases/latest) → `native-switch-debug.apk`（当前 v2.0.2）。
 - 电视需要能访问你的 IPTV-API 播放列表地址；项目默认使用 `http://192.168.2.1:21029/m3u` 与 `http://192.168.2.1:21029/epg/epg.gz`（见 `native-switch/.../AgentManager.java` 和 `router-agent/src/config.rs`，可在对应环境变量中修改）。
 
 ## 2. 安装
@@ -27,7 +27,7 @@ adb install -r native-switch-debug.apk
 1. 电视切到「IP直播」信号源，或打开「原生直播开关」。
 2. 点「开启原生 IP直播」，按提示确认。
 3. 重启电视。
-4. 重启后正常应自动进入原生 IP直播频道列表并开始播放；如果暂时停在无信号，按遥控器 CH+ / CH- 或等待开机守护自动重试。
+4. 重启后正常应自动进入原生 IP直播频道列表并开始播放；如果暂时停在无信号，等待开机守护自动唤醒（最多一次）或按遥控器 CH+ / CH-。
 
 首次开启前应用会自动备份原厂配置、频道库、原生插件与开机源，备份永久保留。
 
@@ -44,7 +44,6 @@ adb install -r native-switch-debug.apk
 | 自动切线路 | 当前线路失败或偏慢时自动换线 |
 | 切台防无信号 | `off / warm / steady` 三档，切台前预热目标频道 |
 | 开机防无信号 | `自动重试起播（推荐）` / `只预加载上次频道` / `关闭` |
-| 开机续播频道 | `跟随电视原频道` / `跟随直播助手上次频道` |
 | 立即同步 | 重新拉取 IPTV-API 频道列表与节目单 |
 
 管理应用「原生直播开关」里还可以：

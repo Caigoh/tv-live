@@ -26,10 +26,8 @@ pub struct NativeConfig {
     pub anti_nosignal: String,
     /// 4K/8K 兼容保护：auto 自动降级普通频道 / block 禁止播放 / allow 允许直出
     pub uhd_policy: String,
-    /// 开机防无信号：off 关闭 / warm 只预加载上次频道 / auto 预加载并自动重试起播
+    /// 开机防无信号：off 关闭 / warm 只预加载上次频道 / auto 预加载并单次换台唤醒
     pub boot_guard: String,
-    /// 开机续播频道：native 电视原生记住的频道 / last 直播助手上次播放的频道
-    pub boot_channel: String,
 }
 
 impl Default for NativeConfig {
@@ -47,7 +45,6 @@ impl Default for NativeConfig {
             anti_nosignal: "warm".to_string(),
             uhd_policy: "auto".to_string(),
             boot_guard: "auto".to_string(),
-            boot_channel: "native".to_string(),
         }
     }
 }
@@ -67,7 +64,6 @@ pub struct NativeConfigPatch {
     pub anti_nosignal: Option<String>,
     pub uhd_policy: Option<String>,
     pub boot_guard: Option<String>,
-    pub boot_channel: Option<String>,
 }
 
 impl NativeConfig {
@@ -141,13 +137,6 @@ impl NativeConfig {
             }
             self.boot_guard = m;
         }
-        if let Some(v) = patch.boot_channel {
-            let m = v.trim().to_ascii_lowercase();
-            if m != "native" && m != "last" {
-                return Err("boot_channel 只能是 native 或 last".into());
-            }
-            self.boot_channel = m;
-        }
         Ok(())
     }
 
@@ -165,7 +154,7 @@ impl NativeConfig {
     /// 输出给 shell source 的格式；所有值均在前面校验过字符范围。
     pub fn to_kv(&self) -> String {
         format!(
-            "SYNC_ENABLED={}\nSYNC_CRON='{}'\nBOOT_SYNC={}\nQUALITY='{}'\nLINE={}\nOUTPUT_RES='{}'\nBUFFER_ENABLED={}\nBUFFER_DELAY={}\nAUTO_LINE={}\nANTI_NOSIGNAL='{}'\nUHD_POLICY='{}'\nBOOT_GUARD='{}'\nBOOT_CHANNEL='{}'\n",
+            "SYNC_ENABLED={}\nSYNC_CRON='{}'\nBOOT_SYNC={}\nQUALITY='{}'\nLINE={}\nOUTPUT_RES='{}'\nBUFFER_ENABLED={}\nBUFFER_DELAY={}\nAUTO_LINE={}\nANTI_NOSIGNAL='{}'\nUHD_POLICY='{}'\nBOOT_GUARD='{}'\n",
             if self.sync_enabled { 1 } else { 0 },
             self.cron,
             if self.boot_sync { 1 } else { 0 },
@@ -178,7 +167,6 @@ impl NativeConfig {
             self.anti_nosignal,
             self.uhd_policy,
             self.boot_guard,
-            self.boot_channel,
         )
     }
 
@@ -237,10 +225,6 @@ impl NativeConfig {
                 "BOOT_GUARD" => {
                     let m = v.to_ascii_lowercase();
                     if m == "off" || m == "warm" || m == "auto" { out.boot_guard = m; }
-                }
-                "BOOT_CHANNEL" => {
-                    let m = v.to_ascii_lowercase();
-                    if m == "native" || m == "last" { out.boot_channel = m; }
                 }
                 _ => {}
             }

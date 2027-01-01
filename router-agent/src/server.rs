@@ -130,8 +130,8 @@ fn handle_request(mut req: Request, state: Arc<State>) {
             respond_json(req, 200, json!({"ok": true, "queued": true, "reason": reason}));
         }
         (Method::Post, "/api/native/reload") => {
-            sync::spawn_reload(1);
-            respond_json(req, 200, json!({"ok": true, "reload": true}));
+            // 已停用 CH+/CH- 模拟切台重载：会跳台且老电视按键时序容易错位。
+            respond_json(req, 200, json!({"ok": true, "reload": false, "message": "已停用按键重载"}));
         }
         (Method::Get, "/api/native/resolve") => {
             let q = parse_query(query);

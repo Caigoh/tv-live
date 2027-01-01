@@ -60,8 +60,6 @@ public class IptvSettingsEPG extends SkyOpenEPGPlusApp {
     private static final String[] UHD_LABELS = {"自动降级普通频道（推荐）", "禁止4K/8K（最稳）", "允许直出（可能重启）"};
     private static final String[] BOOT_GUARD_VALUES = {"auto", "warm", "off"};
     private static final String[] BOOT_GUARD_LABELS = {"自动重试起播（推荐）", "只预加载上次频道", "关闭"};
-    private static final String[] BOOT_CHANNEL_VALUES = {"native", "last"};
-    private static final String[] BOOT_CHANNEL_LABELS = {"跟随电视原频道", "跟随直播助手上次频道"};
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -91,7 +89,6 @@ public class IptvSettingsEPG extends SkyOpenEPGPlusApp {
     private String antiNosignal = "warm";
     private String uhdPolicy = "auto";
     private String bootGuard = "auto";
-    private String bootChannel = "native";
     private String defaultEntry = "current";
     private String statusText = "正在读取设置…";
 
@@ -195,7 +192,6 @@ public class IptvSettingsEPG extends SkyOpenEPGPlusApp {
         rows.add(new Row("delay", "延迟缓冲", bufferEnabled ? delayLabel(bufferDelay) : "需开启缓冲加速"));
         rows.add(new Row("nosignal", "切台防无信号", antiLabel(antiNosignal)));
         rows.add(new Row("bootguard", "开机防无信号", bootGuardLabel(bootGuard)));
-        rows.add(new Row("bootchannel", "开机续播频道", bootChannelLabel(bootChannel)));
         rows.add(new Row("sync", "自动同步", syncEnabled ? "开启" : "关闭"));
         rows.add(new Row("cron", "定时同步", cron + "  (" + cronLabel(cron) + ")"));
         rows.add(new Row("boot", "开机自动拉取", bootSync ? "开启" : "关闭"));
@@ -279,22 +275,6 @@ public class IptvSettingsEPG extends SkyOpenEPGPlusApp {
         }
         idx = (idx + direction + BOOT_GUARD_VALUES.length) % BOOT_GUARD_VALUES.length;
         return BOOT_GUARD_VALUES[idx];
-    }
-
-    private String bootChannelLabel(String value) {
-        for (int i = 0; i < BOOT_CHANNEL_VALUES.length; i++) {
-            if (BOOT_CHANNEL_VALUES[i].equals(value)) return BOOT_CHANNEL_LABELS[i];
-        }
-        return BOOT_CHANNEL_LABELS[0];
-    }
-
-    private String nextBootChannel(String current, int direction) {
-        int idx = 0;
-        for (int i = 0; i < BOOT_CHANNEL_VALUES.length; i++) {
-            if (BOOT_CHANNEL_VALUES[i].equals(current)) { idx = i; break; }
-        }
-        idx = (idx + direction + BOOT_CHANNEL_VALUES.length) % BOOT_CHANNEL_VALUES.length;
-        return BOOT_CHANNEL_VALUES[idx];
     }
 
     private String cronLabel(String value) {
@@ -430,11 +410,6 @@ public class IptvSettingsEPG extends SkyOpenEPGPlusApp {
             rebuildRows();
             postConfig("boot_guard", bootGuard, false,
                     "开机防无信号已设为" + bootGuardLabel(bootGuard) + "（下次开机生效）");
-        } else if ("bootchannel".equals(key)) {
-            bootChannel = nextBootChannel(bootChannel, direction);
-            rebuildRows();
-            postConfig("boot_channel", bootChannel, false,
-                    "开机续播频道已设为" + bootChannelLabel(bootChannel) + "（下次开机生效）");
         } else if ("sync".equals(key)) {
             syncEnabled = !syncEnabled;
             rebuildRows();
@@ -565,7 +540,6 @@ public class IptvSettingsEPG extends SkyOpenEPGPlusApp {
         antiNosignal = j.optString("anti_nosignal", antiNosignal);
         uhdPolicy = j.optString("uhd_policy", uhdPolicy);
         bootGuard = j.optString("boot_guard", bootGuard);
-        bootChannel = j.optString("boot_channel", bootChannel);
         if (newStatus != null) statusText = newStatus;
         rebuildRows();
     }

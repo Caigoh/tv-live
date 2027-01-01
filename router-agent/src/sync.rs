@@ -31,12 +31,8 @@ pub fn start_local_sync(cfg: Config, chans: Arc<ChannelCache>, epg_cache: Arc<Ep
                     .find_map(|l| l.trim().strip_prefix("reason="))
                     .unwrap_or("manual")
                     .to_string();
-                let reload = body
-                    .lines()
-                    .find_map(|l| l.trim().strip_prefix("reload="))
-                    .map(|v| v != "0" && !v.eq_ignore_ascii_case("false"))
-                    .unwrap_or(reason != "cron");
-                let _ = do_local_sync(&cfg, &chans, &epg_cache, force, &reason, reload);
+                // 同步只更新频道库与节目单，不再模拟 CH+/CH- 重载当前频道，避免开机/同步时乱跳。
+                let _ = do_local_sync(&cfg, &chans, &epg_cache, force, &reason);
                 handled = true;
             }
             // 开机同步：每个系统启动周期最多尝试若干次，成功后用 tmpfs 标记避免重启/循环重复拉取。
@@ -45,7 +41,7 @@ pub fn start_local_sync(cfg: Config, chans: Arc<ChannelCache>, epg_cache: Arc<Ep
                 if !nc.boot_sync {
                     let _ = fs::write(BOOT_MARKER, "disabled\n");
                 } else {
-                    match do_local_sync(&cfg, &chans, &epg_cache, true, "boot", true) {
+                    match do_local_sync(&cfg, &chans, &epg_cache, true, "boot") {
                         Ok(_) => { let _ = fs::write(BOOT_MARKER, "ok\n"); }
                         Err(_) => {
                             boot_attempts += 1;
@@ -60,7 +56,7 @@ pub fn start_local_sync(cfg: Config, chans: Arc<ChannelCache>, epg_cache: Arc<Ep
                 last_minute_key = minute_key;
                 let nc = NativeConfig::load(&cfg.native_config_path);
                 if nc.sync_enabled && cron_matches_now(&nc.cron, now) {
-                    let _ = do_local_sync(&cfg, &chans, &epg_cache, false, "cron", false);
+                    let _ = do_local_sync(&cfg, &chans, &epg_cache, false, "cron");
                 }
             }
             thread::sleep(Duration::from_secs(2));
@@ -112,7 +108,6 @@ pub fn do_local_sync(
     epg_cache: &EpgCache,
     force: bool,
     reason: &str,
-    reload: bool,
 ) -> Result<(), String> {
     let _ = fs::create_dir_all(&cfg.native_state_dir);
     let log_path = cfg.native_state_dir.join("last.log");
@@ -121,9 +116,9 @@ pub fn do_local_sync(
     let result = (|| -> Result<String, String> {
         let nc = NativeConfig::load(&cfg.native_config_path);
         say(format!(
-            "开始同步：reason={} force={} quality={} line={} buffer={}/{} auto={} reload={}",
+            "开始同步：reason={} force={} quality={} line={} buffer={}/{} auto={}",
             reason, force, nc.quality, nc.line, if nc.buffer_enabled { 1 } else { 0 }, nc.buffer_delay,
-            if nc.auto_line { 1 } else { 0 }, if reload { 1 } else { 0 }
+            if nc.auto_line { 1 } else { 0 }
         ));
         let now_ts = util::now_unix();
         if force || chans.snapshot().is_none() {
@@ -192,9 +187,6 @@ pub fn do_local_sync(
         let _ = fs::write(&sha_path, format!("{}\n", hash));
         let msg = format!("推送成功：频道 {}，节目 {}", channel_count, program_count);
         say(msg.clone());
-        if reload {
-            spawn_reload(1);
-        }
         Ok(msg)
     })();
     let (rc, message) = match &result {
@@ -219,16 +211,6 @@ pub fn do_local_sync(
         ),
     );
     result.map(|_| ())
-}
-
-/// 让原生播放器重新读取频道库/线路：先等浮层收起，再 CH+ / CH- 各一次。
-pub fn spawn_reload(delay_secs: u64) {
-    let delay = delay_secs.max(1);
-    let cmd = format!(
-        "( sleep {}; /system/bin/input keyevent 166; sleep 1; /system/bin/input keyevent 167 ) >/dev/null 2>&1 &",
-        delay
-    );
-    let _ = std::process::Command::new("/system/bin/sh").arg("-c").arg(cmd).spawn();
 }
 
 fn fnv1a64(data: &[u8]) -> u64 {

@@ -1,0 +1,21 @@
+name: fix-asset-2.0.2
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-asset-2.0.2.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rename release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          curl -L --fail --retry 3 -o /tmp/native-switch-debug.apk https://github.com/Caigoh/tv-live/releases/download/v2.0.2/app.apk
+          echo "914e9be6648b5defb2355dbeb21ec964fa9a6b448020c625a177fe13e34993fb  /tmp/native-switch-debug.apk" | sha256sum -c -
+          gh release upload v2.0.2 /tmp/native-switch-debug.apk --clobber
+          gh release delete-asset v2.0.2 app.apk -y
